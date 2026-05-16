@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Hôtel Paradise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="fas fa-hotel me-2"></i>Hôtel Paradise
+        </a>
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item"><a class="nav-link active" href="index.html">Accueil</a></li>
+                <li class="nav-item"><a class="nav-link" href="pages/chambres.html">Chambres</a></li>
+                <li class="nav-item"><a class="nav-link" href="pages/restaurant.html">Restaurant</a></li>
+                <li class="nav-item"><a class="nav-link" href="pages/spa.html">Spa</a></li>
+                <li class="nav-item"><a class="nav-link" href="pages/contact.html">Contact</a></li>
+                <!-- Boutons login/logout injectés par JS -->
+                <li class="nav-item ms-2" id="nav-auth"></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div>
+        <h1>Bienvenue à l'Hôtel Paradise</h1>
+        <p>Chaleur · Élégance · Authenticité</p>
+        <a href="pages/chambres.html" class="btn btn-warning btn-lg me-3">
+            <i class="fas fa-bed me-2"></i>Voir les chambres
+        </a>
+        <a href="pages/reservation.html" class="btn btn-outline-light btn-lg">
+            <i class="fas fa-calendar me-2"></i>Réserver
+        </a>
+    </div>
+</section>
+
+<!-- STATISTIQUES -->
+<section style="background-color: #5c3d2e; padding: 30px 0;">
+    <div class="container">
+        <div class="row text-center text-white">
+            <div class="col-md-3 col-6 mb-3 mb-md-0">
+                <h2 style="color: #c9a84c; font-size: 32px; font-weight: 600;">15+</h2>
+                <p style="font-size: 13px; opacity: 0.8; margin: 0;">Années d'expérience</p>
+            </div>
+            <div class="col-md-3 col-6 mb-3 mb-md-0">
+                <h2 style="color: #c9a84c; font-size: 32px; font-weight: 600;">50+</h2>
+                <p style="font-size: 13px; opacity: 0.8; margin: 0;">Chambres disponibles</p>
+            </div>
+            <div class="col-md-3 col-6">
+                <h2 style="color: #c9a84c; font-size: 32px; font-weight: 600;">1000+</h2>
+                <p style="font-size: 13px; opacity: 0.8; margin: 0;">Clients satisfaits</p>
+            </div>
+            <div class="col-md-3 col-6">
+                <h2 style="color: #c9a84c; font-size: 32px; font-weight: 600;">5★</h2>
+                <p style="font-size: 13px; opacity: 0.8; margin: 0;">Étoiles</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NOS SERVICES -->
+<section class="container my-5">
+    <h2 class="section-title">Nos Services</h2>
+    <p class="text-center mb-5" style="color: #7a6a5f; font-size: 14px;">
+        Tout ce dont vous avez besoin pour un séjour parfait
+    </p>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card text-center p-4 h-100">
+                <i class="fas fa-bed mb-3" style="font-size: 35px; color: #c9a84c;"></i>
+                <h5 style="color: #5c3d2e; font-weight: 600;">Chambres de luxe</h5>
+                <p style="color: #7a6a5f; font-size: 13px;">Chambres spacieuses et décorées avec soin pour votre confort.</p>
+                <a href="pages/chambres.html" class="btn btn-primary btn-sm mt-auto">Découvrir</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-4 h-100">
+                <i class="fas fa-utensils mb-3" style="font-size: 35px; color: #c9a84c;"></i>
+                <h5 style="color: #5c3d2e; font-weight: 600;">Restaurant gastronomique</h5>
+                <p style="color: #7a6a5f; font-size: 13px;">Savourez une cuisine raffinée préparée par nos chefs experts.</p>
+                <a href="pages/restaurant.html" class="btn btn-primary btn-sm mt-auto">Découvrir</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-4 h-100">
+                <i class="fas fa-spa mb-3" style="font-size: 35px; color: #c9a84c;"></i>
+                <h5 style="color: #5c3d2e; font-weight: 600;">Spa & Bien-être</h5>
+                <p style="color: #7a6a5f; font-size: 13px;">Détendez-vous dans notre spa avec massages et soins exclusifs.</p>
+                <a href="pages/spa.html" class="btn btn-primary btn-sm mt-auto">Découvrir</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <p style="margin: 0; font-size: 13px;">© 2025 Hôtel Paradise. Tous droits réservés.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

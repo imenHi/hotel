@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Réservation - Hôtel Paradise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="../index.html">
+            <i class="fas fa-hotel me-2"></i>Hôtel Paradise
+        </a>
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item"><a class="nav-link" href="../index.html">Accueil</a></li>
+                <li class="nav-item"><a class="nav-link" href="chambres.html">Chambres</a></li>
+                <li class="nav-item"><a class="nav-link active" href="#">Réservation</a></li>
+                <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                <li class="nav-item ms-2" id="nav-auth"></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div style="background:linear-gradient(rgba(92,61,46,0.7),rgba(92,61,46,0.7)),
+            url('../images/hotel.jpg') center/cover no-repeat;
+            padding:60px 0;text-align:center;color:#fff;">
+    <h1 style="font-size:32px;font-weight:600;margin:0;">Réserver une chambre</h1>
+    <p style="opacity:.85;margin:8px 0 0;font-size:14px;">Choisissez vos dates et profitez de votre séjour</p>
+</div>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card p-4 shadow-sm">
+
+                <h5 style="color:#5c3d2e;font-weight:600;margin-bottom:25px;">
+                    <i class="fas fa-calendar-check me-2" style="color:#c9a84c;"></i>
+                    Informations de réservation
+                </h5>
+
+                <div id="alertMsg" class="alert d-none" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nom complet *</label>
+                        <input type="text" id="nom" class="form-control" placeholder="Votre nom">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email *</label>
+                        <input type="email" id="email" class="form-control" placeholder="votre@email.com">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" id="telephone" class="form-control" placeholder="+216 XX XXX XXX">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Chambre *</label>
+                        <select id="chambre_id" class="form-control">
+                            <option value="">-- Choisir une chambre --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date d'arrivée *</label>
+                        <input type="date" id="date_arrivee" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date de départ *</label>
+                        <input type="date" id="date_depart" class="form-control">
+                    </div>
+
+                    <!-- Résumé du prix -->
+                    <div class="col-12" id="resumePrix" style="display:none;">
+                        <div class="alert" style="background:#f5e6d3;border:none;color:#5c3d2e;font-size:13px;">
+                            <i class="fas fa-calculator me-2" style="color:#c9a84c;"></i>
+                            <span id="texteResume"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="alert" style="background:#f5e6d3;border:none;color:#5c3d2e;font-size:13px;">
+                            <i class="fas fa-info-circle me-2" style="color:#c9a84c;"></i>
+                            Nous vous contacterons par email pour confirmer votre réservation.
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <button class="btn btn-primary px-4" id="btnReserver" onclick="reserver()">
+                            <i class="fas fa-paper-plane me-2"></i>Envoyer la réservation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p style="margin:0;font-size:13px;">© 2025 Hôtel Paradise. Tous droits réservés.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+const API_BASE = '/hotel/hotel_fixed/backend/api';
+let chambresData = [];
+
+// Charger la liste des chambres disponibles
+async function chargerChambres() {
+    try {
+        const res  = await fetch(`${API_BASE}/chambres.php`);
+        const data = await res.json();
+        if (data.success) {
+            chambresData = data.data;
+            const select = document.getElementById('chambre_id');
+            data.data
+                .filter(c => c.statut === 'disponible')
+                .forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.dataset.prix = c.prix;
+                    opt.textContent = `${c.type} — ${c.prix} DT/nuit`;
+                    select.appendChild(opt);
+                });
+        }
+    } catch (e) { console.error(e); }
+
+    // Pré-sélectionner si chambre_id dans l'URL
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('chambre_id')) {
+        document.getElementById('chambre_id').value = params.get('chambre_id');
+        calculerPrix();
+    }
+}
+
+// Calculer le prix estimé
+function calculerPrix() {
+    const select    = document.getElementById('chambre_id');
+    const opt       = select.options[select.selectedIndex];
+    const arrivee   = document.getElementById('date_arrivee').value;
+    const depart    = document.getElementById('date_depart').value;
+    const resumeDiv = document.getElementById('resumePrix');
+    const resumeTxt = document.getElementById('texteResume');
+
+    if (opt && opt.dataset.prix && arrivee && depart) {
+        const nuits = Math.ceil((new Date(depart) - new Date(arrivee)) / 86400000);
+        if (nuits > 0) {
+            const total = nuits * parseFloat(opt.dataset.prix);
+            resumeTxt.textContent = `${nuits} nuit(s) × ${opt.dataset.prix} DT = ${total} DT au total`;
+            resumeDiv.style.display = 'block';
+            return;
+        }
+    }
+    resumeDiv.style.display = 'none';
+}
+
+// Envoyer la réservation
+async function reserver() {
+    const nom          = document.getElementById('nom').value.trim();
+    const email        = document.getElementById('email').value.trim();
+    const telephone    = document.getElementById('telephone').value.trim();
+    const chambre_id   = document.getElementById('chambre_id').value;
+    const date_arrivee = document.getElementById('date_arrivee').value;
+    const date_depart  = document.getElementById('date_depart').value;
+    const btn          = document.getElementById('btnReserver');
+
+    if (!nom || !email || !chambre_id || !date_arrivee || !date_depart) {
+        showAlert('danger', 'Veuillez remplir tous les champs obligatoires (*).');
+        return;
+    }
+    if (new Date(date_depart) <= new Date(date_arrivee)) {
+        showAlert('danger', 'La date de départ doit être après la date d\'arrivée.');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Envoi...';
+
+    try {
+        const res  = await fetch(`${API_BASE}/reservations.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nom, email, telephone, chambre_id, date_arrivee, date_depart })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            showAlert('success', data.message);
+            btn.innerHTML = '<i class="fas fa-check me-2"></i>Réservation envoyée !';
+        } else {
+            showAlert('danger', data.message);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Envoyer la réservation';
+        }
+    } catch (e) {
+        showAlert('danger', 'Erreur de connexion au serveur.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Envoyer la réservation';
+    }
+}
+
+function showAlert(type, msg) {
+    const el = document.getElementById('alertMsg');
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    chargerChambres();
+    document.getElementById('chambre_id').addEventListener('change', calculerPrix);
+    document.getElementById('date_arrivee').addEventListener('change', calculerPrix);
+    document.getElementById('date_depart').addEventListener('change', calculerPrix);
+    // Date minimum = aujourd'hui
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date_arrivee').min = today;
+    document.getElementById('date_depart').min  = today;
+});
+</script>
+</body>
+</html>
