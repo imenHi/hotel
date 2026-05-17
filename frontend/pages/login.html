@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion - Hôtel Paradise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body style="background-color:#faf7f2; min-height:100vh; display:flex; flex-direction:column;">
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="../index.html">
+            <i class="fas fa-hotel me-2"></i>Hôtel Paradise
+        </a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item"><a class="nav-link" href="../index.html">Accueil</a></li>
+                <li class="nav-item"><a class="nav-link" href="chambres.html">Chambres</a></li>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-warning" href="register.html">
+                        <i class="fas fa-user-plus me-1"></i>Inscription
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-auto py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card p-4 shadow">
+
+                <div class="text-center mb-4">
+                    <div style="width:65px;height:65px;background:#f5e6d3;border-radius:50%;
+                                display:flex;align-items:center;justify-content:center;margin:0 auto 15px;">
+                        <i class="fas fa-hotel" style="font-size:28px;color:#5c3d2e;"></i>
+                    </div>
+                    <h4 style="color:#5c3d2e;font-weight:600;margin:0;">Connexion</h4>
+                    <p style="color:#7a6a5f;font-size:13px;margin:5px 0 0;">Accédez à votre espace</p>
+                </div>
+
+                <!-- Message d'alerte -->
+                <div id="alertMsg" class="alert d-none" role="alert"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="votre@email.com">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary w-100 mb-3" id="btnLogin" onclick="login()">
+                    <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+                </button>
+                <p class="text-center" style="font-size:13px;color:#7a6a5f;">
+                    Pas encore de compte ?
+                    <a href="register.html" style="color:#5c3d2e;font-weight:500;">S'inscrire</a>
+                </p>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p style="margin:0;font-size:13px;">© 2025 Hôtel Paradise. Tous droits réservés.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// API Base path - from pages/ to backend/api/
+const API_BASE = '../../backend/api';
+
+async function login() {
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const btn      = document.getElementById('btnLogin');
+    const alert    = document.getElementById('alertMsg');
+
+    if (!email || !password) {
+        showAlert('danger', 'Veuillez remplir tous les champs.');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Connexion...';
+
+    try {
+        const res  = await fetch(`${API_BASE}/auth.php?action=login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            // Store user data in localStorage
+            if (data.user) {
+                localStorage.setItem('user', JSON.stringify(data.user));
+            } else {
+                const userData = {
+                    id: data.user_id || null,
+                    nom: data.nom || 'Admin',
+                    email: email,
+                    role: data.role
+                };
+                localStorage.setItem('user', JSON.stringify(userData));
+            }
+            
+            showAlert('success', data.message);
+            setTimeout(() => {
+                // CORRECTED REDIRECT PATHS
+                if (data.role === 'admin') {
+                    window.location.href = '../admin/admin.html';
+                } else {
+                    window.location.href = '../index.html';
+                }
+            }, 800);
+        } else {
+            showAlert('danger', data.message);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Se connecter';
+        }
+    } catch (e) {
+        console.error('Login error:', e);
+        showAlert('danger', 'Erreur de connexion au serveur.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Se connecter';
+    }
+}
+
+function showAlert(type, msg) {
+    const el = document.getElementById('alertMsg');
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+    el.classList.remove('d-none');
+    
+    if (type === 'success') {
+        setTimeout(() => {
+            el.classList.add('d-none');
+        }, 3000);
+    }
+}
+
+// Check if already logged in
+async function checkAlreadyLoggedIn() {
+    try {
+        const res = await fetch(`${API_BASE}/auth.php?action=status`);
+        const data = await res.json();
+        if (data.logged_in) {
+            if (data.is_admin) {
+                window.location.href = '../admin/admin.html';
+            } else {
+                window.location.href = '../index.html';
+            }
+        }
+    } catch (e) {
+        // Not logged in, stay on login page
+    }
+}
+
+
+// Submit with Enter key
+document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') login();
+});
+
+// Check if already logged in when page loads
+checkAlreadyLoggedIn();
+</script>
+</body>
+</html>

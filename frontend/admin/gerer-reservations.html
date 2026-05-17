@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gérer les Réservations - Hôtel Paradise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    
+    <style>
+        /* Same styles as admin.html */
+        .sidebar-nav {
+            background: #2c3e50;
+            min-height: calc(100vh - 70px);
+            padding: 20px 0;
+        }
+        .sidebar-nav .nav-link {
+            color: #fff;
+            padding: 12px 20px;
+            transition: all 0.3s;
+            border-radius: 0;
+        }
+        .sidebar-nav .nav-link:hover {
+            background: #34495e;
+            padding-left: 25px;
+        }
+        .sidebar-nav .nav-link.active {
+            background: #3498db;
+        }
+        .sidebar-nav .nav-link i {
+            width: 25px;
+            margin-right: 10px;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-en-attente { background: #ffc107; color: #000; }
+        .status-confirmee { background: #28a745; color: #fff; }
+        .status-annulee { background: #dc3545; color: #fff; }
+        
+        /* Compact Modal Styles */
+        .compact-modal .modal-content {
+            border-radius: 12px;
+            border: none;
+            overflow: hidden;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .compact-modal .modal-header {
+            padding: 12px 20px;
+            border: none;
+        }
+
+        .compact-modal .modal-header .btn-close {
+            background-color: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        .compact-modal .modal-body {
+            padding: 20px 25px;
+            text-align: center;
+        }
+
+        .compact-modal .modal-icon {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        .compact-modal .modal-title-custom {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .compact-modal .modal-message {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .compact-modal .reservation-details {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 12px 0;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        .compact-modal .reservation-details p {
+            margin: 5px 0;
+        }
+
+        .compact-modal .modal-footer {
+            border: none;
+            padding: 12px 20px 20px;
+            gap: 8px;
+        }
+
+        .compact-modal .btn-sm-custom {
+            padding: 6px 18px;
+            font-size: 13px;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            color: white;
+        }
+
+        .btn-cancel-action {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            color: white;
+        }
+
+        .btn-remind {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+            border: none;
+            color: #333;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            color: white;
+        }
+
+        .btn-secondary-modal {
+            background: #6c757d;
+            border: none;
+            color: white;
+        }
+
+        .btn-secondary-modal:hover {
+            background: #5a6268;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar-nav {
+                min-height: auto;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR ADMIN -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-hotel me-2"></i>Admin Panel
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <span id="adminNom" style="color:#f5e6d3;font-size:13px;"></span>
+            <a href="../index.html" class="btn btn-outline-warning btn-sm">
+                <i class="fas fa-eye me-1"></i>Site public
+            </a>
+            <button class="btn btn-danger btn-sm" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- ALERTE GLOBAL -->
+<div id="alertGlobal" class="alert d-none mx-3 mt-3" role="alert"></div>
+
+<div class="container-fluid my-4">
+    <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2">
+            <div class="sidebar-nav">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="admin.html">
+                        <i class="fas fa-hotel"></i> Chambres
+                    </a>
+                    <a class="nav-link active" href="gerer-reservations.html">
+                        <i class="fas fa-calendar-check"></i> Réservations
+                    </a>
+                    <a class="nav-link" href="gerer-messages.html">
+                        <i class="fas fa-envelope"></i> Messages
+                    </a>
+                    <a class="nav-link" href="statistiques.html">
+                        <i class="fas fa-chart-line"></i> Statistiques
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-check me-2"></i>Gestion des Réservations</h2>
+                <button class="btn btn-success" id="exportBtn">
+                    <i class="fas fa-download me-2"></i>Exporter CSV
+                </button>
+            </div>
+            
+            <!-- Reservations Table -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Client</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Chambre</th>
+                                    <th>Arrivée</th>
+                                    <th>Départ</th>
+                                    <th>Nuits</th>
+                                    <th>Total</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reservationsList">
+                                <tr><td colspan="11" class="text-center">Chargement...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMER (Compact) -->
+<div class="modal fade compact-modal" id="modalConfirmReservation" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                <h5 class="modal-title text-white">Confirmation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                </div>
+                <div class="modal-title-custom">Confirmer la réservation ?</div>
+                <div class="modal-message">Cette action confirmera la réservation et enverra un email au client.</div>
+                <div class="reservation-details">
+                    <p><i class="fas fa-user me-2"></i><strong>Client :</strong> <span id="confirmNom"></span></p>
+                    <p><i class="fas fa-calendar-alt me-2"></i><strong>Séjour :</strong> <span id="confirmDates"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary-modal btn-sm-custom" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-confirm btn-sm-custom" id="btnConfirmReservation">Confirmer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ANNULER (Compact) -->
+<div class="modal fade compact-modal" id="modalCancelReservation" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <h5 class="modal-title text-white">Annulation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i>
+                </div>
+                <div class="modal-title-custom">Annuler la réservation ?</div>
+                <div class="modal-message">Attention ! Cette action est irréversible.</div>
+                <div class="reservation-details">
+                    <p><i class="fas fa-user me-2"></i><strong>Client :</strong> <span id="cancelNom"></span></p>
+                    <p><i class="fas fa-calendar-alt me-2"></i><strong>Séjour :</strong> <span id="cancelDates"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary-modal btn-sm-custom" data-bs-dismiss="modal">Retour</button>
+                <button type="button" class="btn btn-cancel-action btn-sm-custom" id="btnCancelReservation">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL RAPPEL (Compact) -->
+<div class="modal fade compact-modal" id="modalRemindReservation" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                <h5 class="modal-title" style="color: #333;">Rappel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i class="fas fa-bell" style="color: #ffc107;"></i>
+                </div>
+                <div class="modal-title-custom">Envoyer un rappel ?</div>
+                <div class="modal-message">Un email de rappel sera envoyé au client.</div>
+                <div class="reservation-details">
+                    <p><i class="fas fa-user me-2"></i><strong>Client :</strong> <span id="remindNom"></span></p>
+                    <p><i class="fas fa-envelope me-2"></i><strong>Email :</strong> <span id="remindEmail"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary-modal btn-sm-custom" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-remind btn-sm-custom" id="btnSendReminder">Envoyer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SUPPRIMER (Compact) -->
+<div class="modal fade compact-modal" id="modalDeleteReservation" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <h5 class="modal-title text-white">Suppression</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i class="fas fa-trash-alt" style="color: #dc3545;"></i>
+                </div>
+                <div class="modal-title-custom">Supprimer la réservation ?</div>
+                <div class="modal-message">Cette action est irréversible. Toutes les données seront perdues.</div>
+                <div class="reservation-details">
+                    <p><i class="fas fa-user me-2"></i><strong>Client :</strong> <span id="deleteNom"></span></p>
+                    <p><i class="fas fa-hashtag me-2"></i><strong>Réservation # :</strong> <span id="deleteId"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary-modal btn-sm-custom" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-delete btn-sm-custom" id="btnConfirmDelete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_BASE = '../../backend/api';
+let allReservations = [];
+let currentReservationId = null;
+
+async function verifierAdmin() {
+    try {
+        const res = await fetch(`${API_BASE}/auth.php?action=status`, {
+            method: 'GET',
+            credentials: 'include'
+        });
+        const data = await res.json();
+        
+        if (!data.logged_in || !data.is_admin) {
+            window.location.href = '../pages/login.html';
+            return;
+        }
+        document.getElementById('adminNom').textContent = '👤 ' + data.user.nom;
+        localStorage.setItem('user', JSON.stringify(data.user));
+    } catch (e) {
+        console.error('Auth error:', e);
+        window.location.href = '../pages/login.html';
+    }
+}
+
+async function logout() {
+    await fetch(`${API_BASE}/auth.php?action=logout`, {
+        method: 'GET',
+        credentials: 'include'
+    });
+    localStorage.removeItem('user');
+    window.location.href = '../pages/login.html';
+}
+
+function showAlert(type, msg) {
+    const el = document.getElementById('alertGlobal');
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+    el.classList.remove('d-none');
+    setTimeout(() => el.classList.add('d-none'), 4000);
+}
+
+async function loadReservations() {
+    try {
+        const response = await fetch(`${API_BASE}/admin-reservations.php`, {
+            method: 'GET',
+            credentials: 'include'
+        });
+        const data = await response.json();
+        
+        if (Array.isArray(data)) {
+            allReservations = data;
+            displayReservations(allReservations);
+        } else if (data.error) {
+            showAlert('danger', data.error);
+            if (data.error === 'Accès non autorisé') {
+                setTimeout(() => {
+                    window.location.href = '../pages/login.html';
+                }, 2000);
+            }
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert('danger', 'Erreur de chargement');
+    }
+}
+
+function displayReservations(reservations) {
+    const tbody = document.getElementById('reservationsList');
+    if (reservations.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center">Aucune réservation trouvée</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = reservations.map(res => {
+        const arrivee = new Date(res.date_arrivee);
+        const depart = new Date(res.date_depart);
+        const nuits = Math.ceil((depart - arrivee) / (1000 * 60 * 60 * 24));
+        const total = (nuits * parseFloat(res.chambre_prix)).toFixed(2);
+        
+        let statusClass = '';
+        let statusText = '';
+        if (res.statut === 'en attente') {
+            statusClass = 'status-en-attente';
+            statusText = 'En attente';
+        } else if (res.statut === 'confirme') {
+            statusClass = 'status-confirmee';
+            statusText = 'Confirmée';
+        } else if (res.statut === 'annule') {
+            statusClass = 'status-annulee';
+            statusText = 'Annulée';
+        }
+        
+        const dates = `${formatDate(res.date_arrivee)} → ${formatDate(res.date_depart)}`;
+        
+        return `
+            <tr>
+                <td><strong>#${res.id}</strong></td>
+                <td><strong>${escapeHtml(res.nom)}</strong></td>
+                <td>${escapeHtml(res.email)}</td>
+                <td>${escapeHtml(res.telephone || '-')}</td>
+                <td>${escapeHtml(res.chambre_type)}</td>
+                <td>${formatDate(res.date_arrivee)}</td>
+                <td>${formatDate(res.date_depart)}</td>
+                <td>${nuits}</td>
+                <td>${total} DT</td>
+                <td>
+                    <span class="status-badge ${statusClass}">
+                        ${statusText}
+                    </span>
+                  </td>
+                <td>
+                    <div class="btn-group-vertical" role="group">
+                        ${res.statut !== 'confirme' ? `
+                        <button class="btn btn-success btn-sm mb-1" data-id="${res.id}" data-nom="${escapeHtml(res.nom)}" data-dates="${dates}" data-action="confirm">
+                            <i class="fas fa-check-circle"></i> Confirmer
+                        </button>
+                        ` : ''}
+                        ${res.statut !== 'annule' ? `
+                        <button class="btn btn-danger btn-sm mb-1" data-id="${res.id}" data-nom="${escapeHtml(res.nom)}" data-dates="${dates}" data-action="cancel">
+                            <i class="fas fa-times-circle"></i> Annuler
+                        </button>
+                        ` : ''}
+                        <button class="btn btn-info btn-sm mb-1" data-id="${res.id}" data-nom="${escapeHtml(res.nom)}" data-email="${escapeHtml(res.email)}" data-action="remind">
+                            <i class="fas fa-bell"></i> Rappel
+                        </button>
+                        <button class="btn btn-danger btn-sm" data-id="${res.id}" data-nom="${escapeHtml(res.nom)}" data-action="delete">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    </div>
+                  </td>
+             </tr>
+        `;
+    }).join('');
+    
+    // Attacher les événements aux boutons
+    document.querySelectorAll('.btn-success[data-action="confirm"]').forEach(btn => {
+        btn.addEventListener('click', () => openConfirmModal(btn.dataset.id, btn.dataset.nom, btn.dataset.dates));
+    });
+    document.querySelectorAll('.btn-danger[data-action="cancel"]').forEach(btn => {
+        btn.addEventListener('click', () => openCancelModal(btn.dataset.id, btn.dataset.nom, btn.dataset.dates));
+    });
+    document.querySelectorAll('.btn-info[data-action="remind"]').forEach(btn => {
+        btn.addEventListener('click', () => openRemindModal(btn.dataset.id, btn.dataset.nom, btn.dataset.email));
+    });
+    document.querySelectorAll('.btn-danger[data-action="delete"]').forEach(btn => {
+        btn.addEventListener('click', () => openDeleteModal(btn.dataset.id, btn.dataset.nom));
+    });
+}
+
+// Open modals
+function openConfirmModal(id, nom, dates) {
+    currentReservationId = id;
+    document.getElementById('confirmNom').textContent = nom;
+    document.getElementById('confirmDates').textContent = dates;
+    new bootstrap.Modal(document.getElementById('modalConfirmReservation')).show();
+}
+
+function openCancelModal(id, nom, dates) {
+    currentReservationId = id;
+    document.getElementById('cancelNom').textContent = nom;
+    document.getElementById('cancelDates').textContent = dates;
+    new bootstrap.Modal(document.getElementById('modalCancelReservation')).show();
+}
+
+function openRemindModal(id, nom, email) {
+    currentReservationId = id;
+    document.getElementById('remindNom').textContent = nom;
+    document.getElementById('remindEmail').textContent = email;
+    new bootstrap.Modal(document.getElementById('modalRemindReservation')).show();
+}
+
+function openDeleteModal(id, nom) {
+    currentReservationId = id;
+    document.getElementById('deleteNom').textContent = nom;
+    document.getElementById('deleteId').textContent = id;
+    new bootstrap.Modal(document.getElementById('modalDeleteReservation')).show();
+}
+
+// Action functions
+async function confirmReservation() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfirmReservation'));
+    modal.hide();
+    
+    try {
+        const response = await fetch(`${API_BASE}/send-email.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ 
+                reservation_id: currentReservationId, 
+                action: 'confirm' 
+            })
+        });
+        const data = await response.json();
+        if (data.success) {
+            showAlert('success', '✅ Réservation confirmée !');
+            loadReservations();
+        } else {
+            showAlert('danger', data.error || 'Erreur');
+        }
+    } catch (error) {
+        showAlert('danger', 'Erreur lors de la confirmation');
+    }
+}
+
+async function cancelReservation() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modalCancelReservation'));
+    modal.hide();
+    
+    try {
+        const response = await fetch(`${API_BASE}/send-email.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ 
+                reservation_id: currentReservationId, 
+                action: 'cancel' 
+            })
+        });
+        const data = await response.json();
+        if (data.success) {
+            showAlert('success', '❌ Réservation annulée !');
+            loadReservations();
+        } else {
+            showAlert('danger', data.error || 'Erreur');
+        }
+    } catch (error) {
+        showAlert('danger', 'Erreur lors de l\'annulation');
+    }
+}
+
+async function sendReminder() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modalRemindReservation'));
+    modal.hide();
+    
+    try {
+        const response = await fetch(`${API_BASE}/send-email.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ 
+                reservation_id: currentReservationId, 
+                action: 'remind' 
+            })
+        });
+        const data = await response.json();
+        if (data.success) {
+            showAlert('success', '📧 Rappel envoyé !');
+        } else {
+            showAlert('danger', data.error || 'Erreur');
+        }
+    } catch (error) {
+        showAlert('danger', 'Erreur lors de l\'envoi');
+    }
+}
+
+async function confirmDelete() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modalDeleteReservation'));
+    modal.hide();
+    
+    try {
+        const response = await fetch(`${API_BASE}/admin-reservations.php?id=${currentReservationId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        const data = await response.json();
+        if (data.success) {
+            showAlert('success', '🗑️ Réservation supprimée !');
+            loadReservations();
+        } else {
+            showAlert('danger', data.error || 'Erreur');
+        }
+    } catch (error) {
+        showAlert('danger', 'Erreur lors de la suppression');
+    }
+}
+
+function exportToCSV() {
+    if (allReservations.length === 0) return;
+    
+    let csv = "ID,Nom,Email,Téléphone,Chambre,Arrivée,Départ,Statut\n";
+    allReservations.forEach(r => {
+        csv += `${r.id},"${r.nom}",${r.email},${r.telephone || ''},${r.chambre_type},${r.date_arrivee},${r.date_depart},${r.statut}\n`;
+    });
+    
+    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `reservations_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function formatDate(date) {
+    return new Date(date).toLocaleDateString('fr-FR');
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await verifierAdmin();
+    await loadReservations();
+    
+    // Bouton exporter
+    document.getElementById('exportBtn').addEventListener('click', exportToCSV);
+    
+    // Boutons modals
+    document.getElementById('btnConfirmReservation').addEventListener('click', confirmReservation);
+    document.getElementById('btnCancelReservation').addEventListener('click', cancelReservation);
+    document.getElementById('btnSendReminder').addEventListener('click', sendReminder);
+    document.getElementById('btnConfirmDelete').addEventListener('click', confirmDelete);
+});
+</script>
+</body>
+</html>

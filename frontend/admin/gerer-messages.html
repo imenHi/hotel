@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gérer les Messages - Hôtel Paradise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .sidebar-nav {
+            background: #2c3e50;
+            min-height: calc(100vh - 70px);
+            padding: 20px 0;
+        }
+        .sidebar-nav .nav-link {
+            color: #fff;
+            padding: 12px 20px;
+            transition: all 0.3s;
+            border-radius: 0;
+        }
+        .sidebar-nav .nav-link:hover {
+            background: #34495e;
+            padding-left: 25px;
+        }
+        .sidebar-nav .nav-link.active {
+            background: #3498db;
+        }
+        .sidebar-nav .nav-link i {
+            width: 25px;
+            margin-right: 10px;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .message-card {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .message-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .message-header:hover {
+            background: #f8f9fa;
+        }
+        .message-unread {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+        .message-body {
+            padding: 20px;
+            display: none;
+            border-bottom: 1px solid #eee;
+        }
+        .message-reply {
+            padding: 20px;
+            background: #f8f9fa;
+            display: none;
+        }
+        .reply-content {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .message-reply .btn {
+            display: inline-block;
+            margin-right: 10px;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+        .btn-reply {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            border: none;
+            color: white;
+        }
+        .btn-delete {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            color: white;
+        }
+        .btn-delete-all {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            color: white;
+        }
+        .compact-modal .modal-content {
+            border-radius: 12px;
+            border: none;
+            overflow: hidden;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .compact-modal .modal-header {
+            padding: 15px 20px;
+            border: none;
+        }
+        .compact-modal .modal-header .btn-close {
+            background-color: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+        .compact-modal .modal-body {
+            padding: 20px 25px;
+        }
+        .compact-modal .modal-icon {
+            font-size: 45px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .compact-modal .modal-title-custom {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .compact-modal .modal-message {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .compact-modal .message-details {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 12px 0;
+            text-align: left;
+            font-size: 13px;
+        }
+        .compact-modal .message-details p {
+            margin: 5px 0;
+        }
+        .compact-modal .modal-footer {
+            border: none;
+            padding: 12px 20px 20px;
+            gap: 8px;
+        }
+        .compact-modal .btn-sm-custom {
+            padding: 8px 20px;
+            font-size: 13px;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+        .btn-secondary-modal {
+            background: #6c757d;
+            border: none;
+            color: white;
+        }
+        .btn-secondary-modal:hover {
+            background: #5a6268;
+        }
+        @media (max-width: 768px) {
+            .sidebar-nav {
+                min-height: auto;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ALERTE GLOBAL -->
+<div id="alertGlobal" class="alert d-none" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;" role="alert"></div>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-hotel me-2"></i>Admin Panel
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <span id="adminNom" style="color:#f5e6d3;font-size:13px;"></span>
+            <a href="../index.html" class="btn btn-outline-warning btn-sm">
+                <i class="fas fa-eye me-1"></i>Site public
+            </a>
+            <button class="btn btn-danger btn-sm" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+            </button>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid my-4">
+    <div class="row">
+        <div class="col-md-3 col-lg-2">
+            <div class="sidebar-nav">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="admin.html">
+                        <i class="fas fa-hotel"></i> Chambres
+                    </a>
+                    <a class="nav-link" href="gerer-reservations.html">
+                        <i class="fas fa-calendar-check"></i> Réservations
+                    </a>
+                    <a class="nav-link active" href="gerer-messages.html">
+                        <i class="fas fa-envelope"></i> Messages
+                    </a>
+                    <a class="nav-link" href="statistiques.html">
+                        <i class="fas fa-chart-line"></i> Statistiques
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-md-9 col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-envelope me-2"></i>Gestion des Messages</h2>
+                <div>
+                    <span class="badge bg-primary me-2" id="unreadCount">0 non lus</span>
+                    <button class="btn btn-delete-all" id="btnDeleteAll">
+                        <i class="fas fa-trash-alt me-2"></i>Tout supprimer
+                    </button>
+                </div>
+            </div>
+            
+            <div id="messagesList">
+                <div class="text-center py-5">Chargement des messages...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL RÉPONDRE -->
+<div class="modal fade" id="replyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: white;">
+                <h5 class="modal-title"><i class="fas fa-reply me-2"></i>Répondre au message</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="replyId">
+                <div class="mb-3">
+                    <label class="form-label"><strong>De :</strong></label>
+                    <div class="alert alert-secondary" id="originalSender" style="margin-bottom: 10px;"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Sujet :</strong></label>
+                    <div class="alert alert-secondary" id="originalSujet" style="margin-bottom: 10px;"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Message original :</strong></label>
+                    <div class="alert alert-secondary" id="originalMessage" style="max-height: 150px; overflow-y: auto;"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Votre réponse :</strong></label>
+                    <textarea id="replyText" class="form-control" rows="5" placeholder="Écrivez votre réponse ici..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-reply" id="btnSendReply">Envoyer la réponse</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMER SUPPRESSION UN MESSAGE -->
+<div class="modal fade compact-modal" id="modalDeleteMessage" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <h5 class="modal-title text-white">Suppression</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i class="fas fa-trash-alt" style="color: #dc3545;"></i>
+                </div>
+                <div class="modal-title-custom">Supprimer ce message ?</div>
+                <div class="modal-message">Cette action est irréversible.</div>
+                <div class="message-details">
+                    <p><i class="fas fa-user me-2"></i><strong>De :</strong> <span id="deleteMessageNom"></span></p>
+                    <p><i class="fas fa-envelope me-2"></i><strong>Sujet :</strong> <span id="deleteMessageSujet"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary-modal btn-sm-custom" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-delete btn-sm-custom" id="btnConfirmDelete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMER TOUT SUPPRIMER -->
+<div class="modal fade compact-modal" id="modalDeleteAllMessages" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <h5 class="modal-title text-white">Suppression massive</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i>
+                </div>
+                <div class="modal-title-custom">Tout supprimer ?</div>
+                <div class="modal-message">Cette action supprimera TOUS les messages définitivement.</div>
+                <div class="message-details">
+                    <p><i class="fas fa-envelope me-2"></i><strong>Total :</strong> <span id="totalMessagesCount"></span> message(s)</p>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary-modal btn-sm-custom" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-delete-all btn-sm-custom" id="btnConfirmDeleteAll">Tout supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_BASE = '../../backend/api';
+let allMessages = [];
+let currentDeleteId = null;
+
+async function verifierAdmin() {
+    try {
+        const res = await fetch(`${API_BASE}/auth.php?action=status`, {
+            credentials: 'include'
+        });
+        const data = await res.json();
+        if (!data.logged_in || !data.is_admin) {
+            window.location.href = '../pages/login.html';
+            return;
+        }
+        document.getElementById('adminNom').textContent = '👤 ' + data.user.nom;
+        localStorage.setItem('user', JSON.stringify(data.user));
+    } catch (e) {
+        window.location.href = '../pages/login.html';
+    }
+}
+
+async function logout() {
+    await fetch(`${API_BASE}/auth.php?action=logout`);
+    localStorage.removeItem('user');
+    window.location.href = '../pages/login.html';
+}
+
+function showAlert(type, msg) {
+    const el = document.getElementById('alertGlobal');
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+    el.classList.remove('d-none');
+    setTimeout(() => el.classList.add('d-none'), 4000);
+}
+
+async function loadMessages() {
+    try {
+        const response = await fetch(`${API_BASE}/admin-messages.php`, {
+            credentials: 'include'
+        });
+        const data = await response.json();
+        console.log('Messages reçus:', data);
+        
+        if (Array.isArray(data)) {
+            allMessages = data;
+            displayMessages();
+            updateUnreadCount();
+        } else if (data.error) {
+            showAlert('danger', data.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('messagesList').innerHTML = '<div class="alert alert-danger">Erreur de chargement des messages</div>';
+    }
+}
+
+function displayMessages() {
+    const container = document.getElementById('messagesList');
+    if (allMessages.length === 0) {
+        container.innerHTML = '<div class="text-center py-5"><i class="fas fa-inbox fa-3x text-muted mb-3"></i><p>Aucun message</p></div>';
+        return;
+    }
+    
+    container.innerHTML = allMessages.map(msg => {
+        // Récupérer le contenu du message (soit 'message' soit 'contenu')
+        const messageContent = msg.message || msg.contenu || '';
+        
+        return `
+        <div class="message-card ${msg.lu == 0 ? 'message-unread' : ''}" data-id="${msg.id}">
+            <div class="message-header" onclick="toggleMessage(${msg.id})">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${escapeHtml(msg.nom)}</strong> 
+                        <small class="text-muted">&lt;${escapeHtml(msg.email)}&gt;</small>
+                        ${msg.lu == 0 ? '<span class="badge bg-primary ms-2">Nouveau</span>' : ''}
+                    </div>
+                    <div>
+                        <small class="text-muted">${formatDateTime(msg.created_at)}</small>
+                        <i class="fas fa-chevron-down ms-2"></i>
+                    </div>
+                </div>
+                <div class="mt-1">
+                    <strong>Sujet:</strong> ${escapeHtml(msg.sujet || 'Sans sujet')}
+                </div>
+            </div>
+            <div class="message-body" id="body-${msg.id}">
+                <p><strong>Message:</strong></p>
+                <p style="white-space: pre-wrap;">${escapeHtml(messageContent)}</p>
+                ${msg.reponse ? `
+                    <div class="reply-content">
+                        <strong><i class="fas fa-reply me-2"></i>Votre réponse:</strong>
+                        <p class="mt-2 mb-0" style="white-space: pre-wrap;">${escapeHtml(msg.reponse)}</p>
+                    </div>
+                ` : ''}
+            </div>
+            <div class="message-reply" id="reply-${msg.id}">
+                <button class="btn btn-reply" onclick="openReplyModal(${msg.id})">
+                    <i class="fas fa-reply me-2"></i>Répondre
+                </button>
+                <button class="btn btn-delete" onclick="openDeleteModal(${msg.id}, '${escapeHtml(msg.nom)}', '${escapeHtml(msg.sujet || 'Sans sujet')}')">
+                    <i class="fas fa-trash me-2"></i>Supprimer
+                </button>
+            </div>
+        </div>
+    `}).join('');
+}
+
+function toggleMessage(id) {
+    const body = document.getElementById(`body-${id}`);
+    const reply = document.getElementById(`reply-${id}`);
+    const isVisible = body && body.style.display === 'block';
+    
+    if (body) body.style.display = isVisible ? 'none' : 'block';
+    if (reply) reply.style.display = isVisible ? 'none' : 'block';
+    
+    if (!isVisible) {
+        markAsRead(id);
+    }
+}
+
+async function markAsRead(id) {
+    const message = allMessages.find(m => m.id === id);
+    if (message && message.lu == 0) {
+        message.lu = 1;
+        updateUnreadCount();
+        try {
+            await fetch(`${API_BASE}/admin-messages.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ id: parseInt(id), markRead: true })
+            });
+        } catch(e) {}
+    }
+}
+
+// Open reply modal
+function openReplyModal(id) {
+    console.log('openReplyModal appelé avec id:', id);
+    const message = allMessages.find(m => m.id == id);
+    
+    if (!message) {
+        console.error('Message non trouvé pour id:', id);
+        console.log('Liste des messages disponibles:', allMessages);
+        showAlert('danger', 'Erreur: message non trouvé (id: ' + id + ')');
+        return;
+    }
+    
+    console.log('Message trouvé:', message);
+    const messageContent = message.message || message.contenu || '';
+    
+    document.getElementById('replyId').value = id;
+    document.getElementById('originalSender').innerHTML = `
+        <strong>${escapeHtml(message.nom)}</strong> &lt;${escapeHtml(message.email)}&gt;
+    `;
+    document.getElementById('originalSujet').innerHTML = `
+        ${escapeHtml(message.sujet || 'Sans sujet')}
+    `;
+    document.getElementById('originalMessage').innerHTML = `
+        ${escapeHtml(messageContent)}
+    `;
+    document.getElementById('replyText').value = '';
+    
+    const modalElement = document.getElementById('replyModal');
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
+}
+
+// Send reply
+async function sendReply() {
+    const id = document.getElementById('replyId').value;
+    const reponse = document.getElementById('replyText').value;
+    
+    if (!reponse.trim()) {
+        showAlert('danger', 'Veuillez écrire une réponse');
+        return;
+    }
+    
+    const btn = document.getElementById('btnSendReply');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Envoi...';
+    
+    try {
+        const response = await fetch(`${API_BASE}/admin-messages.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ id: parseInt(id), reponse })
+        });
+        const data = await response.json();
+        if (data.success) {
+            showAlert('success', '✅ Réponse envoyée avec succès!');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('replyModal'));
+            modal.hide();
+            loadMessages();
+        } else {
+            showAlert('danger', data.error || 'Erreur');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert('danger', 'Erreur lors de l\'envoi');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Envoyer la réponse';
+    }
+}
+
+// Open delete modal for one message
+function openDeleteModal(id, nom, sujet) {
+    currentDeleteId = id;
+    document.getElementById('deleteMessageNom').textContent = nom;
+    document.getElementById('deleteMessageSujet').textContent = sujet;
+    new bootstrap.Modal(document.getElementById('modalDeleteMessage')).show();
+}
+
+// Confirm delete one message
+async function confirmDeleteMessage() {
+    if (!currentDeleteId) return;
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modalDeleteMessage'));
+    modal.hide();
+    
+    try {
+        const response = await fetch(`${API_BASE}/admin-messages.php?id=${currentDeleteId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        const data = await response.json();
+        if (data.success) {
+            showAlert('success', '🗑️ Message supprimé avec succès');
+            loadMessages();
+        } else {
+            showAlert('danger', data.error || 'Erreur');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert('danger', 'Erreur lors de la suppression');
+    }
+    currentDeleteId = null;
+}
+
+// Open delete all modal
+function openDeleteAllModal() {
+    document.getElementById('totalMessagesCount').textContent = allMessages.length;
+    new bootstrap.Modal(document.getElementById('modalDeleteAllMessages')).show();
+}
+
+// Confirm delete all messages
+async function confirmDeleteAllMessages() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modalDeleteAllMessages'));
+    modal.hide();
+    
+    let deleted = 0;
+    for (const msg of allMessages) {
+        try {
+            await fetch(`${API_BASE}/admin-messages.php?id=${msg.id}`, { 
+                method: 'DELETE',
+                credentials: 'include'
+            });
+            deleted++;
+        } catch (error) {
+            console.error(`Error deleting message ${msg.id}:`, error);
+        }
+    }
+    showAlert('success', `🗑️ ${deleted} message(s) supprimé(s)`);
+    loadMessages();
+}
+
+function updateUnreadCount() {
+    const unread = allMessages.filter(m => m.lu == 0).length;
+    const badge = document.getElementById('unreadCount');
+    if (badge) {
+        badge.textContent = `${unread} non lu${unread > 1 ? 's' : ''}`;
+        badge.className = unread > 0 ? 'badge bg-danger me-2' : 'badge bg-primary me-2';
+    }
+}
+
+function formatDateTime(date) {
+    return new Date(date).toLocaleString('fr-FR');
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await verifierAdmin();
+    await loadMessages();
+    
+    // Bouton envoyer réponse
+    const sendBtn = document.getElementById('btnSendReply');
+    if (sendBtn) {
+        sendBtn.addEventListener('click', sendReply);
+    }
+    
+    // Bouton tout supprimer
+    const deleteAllBtn = document.getElementById('btnDeleteAll');
+    if (deleteAllBtn) {
+        deleteAllBtn.addEventListener('click', openDeleteAllModal);
+    }
+    
+    // Bouton confirmation suppression unique
+    const confirmDeleteBtn = document.getElementById('btnConfirmDelete');
+    if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener('click', confirmDeleteMessage);
+    }
+    
+    // Bouton confirmation tout supprimer
+    const confirmDeleteAllBtn = document.getElementById('btnConfirmDeleteAll');
+    if (confirmDeleteAllBtn) {
+        confirmDeleteAllBtn.addEventListener('click', confirmDeleteAllMessages);
+    }
+});
+</script>
+</body>
+</html>

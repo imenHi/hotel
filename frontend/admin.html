@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Hôtel Paradise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Additional styles for admin panel */
+        .sidebar-nav {
+            background: #2c3e50;
+            min-height: calc(100vh - 70px);
+            padding: 20px 0;
+        }
+        .sidebar-nav .nav-link {
+            color: #fff;
+            padding: 12px 20px;
+            transition: all 0.3s;
+            border-radius: 0;
+        }
+        .sidebar-nav .nav-link:hover {
+            background: #34495e;
+            padding-left: 25px;
+        }
+        .sidebar-nav .nav-link.active {
+            background: #3498db;
+        }
+        .sidebar-nav .nav-link i {
+            width: 25px;
+            margin-right: 10px;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        @media (max-width: 768px) {
+            .sidebar-nav {
+                min-height: auto;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR ADMIN -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-hotel me-2"></i>Admin Panel
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <span id="adminNom" style="color:#f5e6d3;font-size:13px;"></span>
+            <a href="../index.html" class="btn btn-outline-warning btn-sm">
+                <i class="fas fa-eye me-1"></i>Site public
+            </a>
+            <button class="btn btn-danger btn-sm" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- ALERTE GLOBAL -->
+<div id="alertGlobal" class="alert d-none mx-3 mt-3" role="alert"></div>
+
+<div class="container-fluid my-4">
+    <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2">
+            <div class="sidebar-nav">
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="admin.html">
+                        <i class="fas fa-hotel"></i> Chambres
+                    </a>
+                    <a class="nav-link" href="gerer-reservations.html">
+                        <i class="fas fa-calendar-check"></i> Réservations
+                    </a>
+                    <a class="nav-link" href="gerer-messages.html">
+                        <i class="fas fa-envelope"></i> Messages
+                    </a>
+                    <a class="nav-link" href="statistiques.html">
+                        <i class="fas fa-chart-line"></i> Statistiques
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <!-- STATS -->
+            <div class="row g-3 mb-4" id="statsRow">
+                <div class="col-md-3 col-6">
+                    <div class="card text-center shadow border-0" style="background:#5c3d2e;color:#f5e6d3;">
+                        <div class="card-body py-3">
+                            <h2 id="statTotal" style="color:#c9a84c;margin:0;">—</h2>
+                            <p style="margin:0;font-size:12px;opacity:.8;">Total Chambres</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card text-center shadow border-0" style="background:#2d6a4f;color:#fff;">
+                        <div class="card-body py-3">
+                            <h2 id="statDispo" style="color:#fff;margin:0;">—</h2>
+                            <p style="margin:0;font-size:12px;opacity:.8;">Disponibles</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card text-center shadow border-0" style="background:#c1440e;color:#fff;">
+                        <div class="card-body py-3">
+                            <h2 id="statOccupee" style="color:#fff;margin:0;">—</h2>
+                            <p style="margin:0;font-size:12px;opacity:.8;">Occupées</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card text-center shadow border-0" style="background:#c9a84c;color:#fff;">
+                        <div class="card-body py-3">
+                            <h2 id="statPrix" style="color:#fff;margin:0;">—</h2>
+                            <p style="margin:0;font-size:12px;opacity:.8;">Prix moyen (DT)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORMULAIRE AJOUTER -->
+            <div class="card shadow mb-4">
+                <div class="card-header" style="background:#5c3d2e;color:#f5e6d3;">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>➕ Ajouter une chambre</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Type *</label>
+                            <input type="text" id="add_type" class="form-control" placeholder="Ex: Suite">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Description</label>
+                            <input type="text" id="add_description" class="form-control" placeholder="Description courte">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Prix (DT) *</label>
+                            <input type="number" id="add_prix" class="form-control" placeholder="150">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Statut</label>
+                            <select id="add_statut" class="form-control">
+                                <option value="disponible">Disponible</option>
+                                <option value="occupee">Occupée</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Image</label>
+                            <input type="file" id="add_image" class="form-control" accept="image/*">
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-primary" onclick="ajouterChambre()">
+                                <i class="fas fa-plus me-2"></i>Ajouter la chambre
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLEAU CHAMBRES -->
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center"
+                     style="background:#5c3d2e;color:#f5e6d3;">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>📋 Liste des chambres</h5>
+                    <button class="btn btn-outline-warning btn-sm" onclick="chargerChambres()">
+                        <i class="fas fa-sync-alt me-1"></i>Actualiser
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div id="loadingTable" class="text-center py-4">
+                        <div class="spinner-border" style="color:#5c3d2e;"></div>
+                        <p style="color:#7a6a5f;margin-top:10px;">Chargement...</p>
+                    </div>
+                    <div class="table-responsive" id="tableContainer" style="display:none;">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Image</th>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th>Prix</th>
+                                    <th>Statut</th>
+                                    <th style="min-width:200px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyChambres"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL MODIFIER -->
+<div class="modal fade" id="modalModifier" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#5c3d2e;color:#f5e6d3;">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>✏️ Modifier la chambre</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="mod_id">
+                <div class="mb-3">
+                    <label class="form-label">Type *</label>
+                    <input type="text" id="mod_type" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <input type="text" id="mod_description" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Prix (DT) *</label>
+                    <input type="number" id="mod_prix" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Statut</label>
+                    <select id="mod_statut" class="form-control">
+                        <option value="disponible">Disponible</option>
+                        <option value="occupee">Occupée</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nouvelle image (optionnel)</label>
+                    <input type="file" id="mod_image" class="form-control" accept="image/*">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-warning" onclick="modifierChambre()">
+                    <i class="fas fa-save me-2"></i>Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMER SUPPRESSION -->
+<div class="modal fade" id="modalSupprimer" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-trash me-2"></i>Confirmer</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p>Supprimer cette chambre ?</p>
+                <p class="fw-bold" id="nomChambreSupprimer" style="color:#5c3d2e;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                <button class="btn btn-danger btn-sm" onclick="confirmerSuppression()">
+                    <i class="fas fa-trash me-1"></i>Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Fixed API path - going up 2 levels from frontend/admin/ to reach backend/api/
+const API_BASE = '../../backend/api';
+let idASupprimer = null;
+
+// ── Vérification admin ────────────────────────────────────────
+async function verifierAdmin() {
+    try {
+        const res  = await fetch(`${API_BASE}/auth.php?action=status`);
+        const data = await res.json();
+        if (!data.logged_in || !data.is_admin) {
+            window.location.href = '../pages/login.html';
+            return;
+        }
+        document.getElementById('adminNom').textContent = '👤 ' + data.user.nom;
+        // Store user in localStorage for other pages
+        localStorage.setItem('user', JSON.stringify(data.user));
+    } catch (e) {
+        console.error('Auth error:', e);
+        window.location.href = '../pages/login.html';
+    }
+}
+
+// ── Charger et afficher les chambres ─────────────────────────
+async function chargerChambres() {
+    document.getElementById('loadingTable').style.display  = 'block';
+    document.getElementById('tableContainer').style.display = 'none';
+
+    try {
+        const res  = await fetch(`${API_BASE}/chambres.php`);
+        const data = await res.json();
+
+        if (!data.success) throw new Error(data.message);
+
+        const chambres = data.data;
+        afficherStats(chambres);
+        afficherTableau(chambres);
+
+    } catch (e) {
+        showAlert('danger', 'Erreur de chargement : ' + e.message);
+    }
+
+    document.getElementById('loadingTable').style.display  = 'none';
+    document.getElementById('tableContainer').style.display = 'block';
+}
+
+function afficherStats(chambres) {
+    const dispo   = chambres.filter(c => c.statut === 'disponible').length;
+    const occupee = chambres.filter(c => c.statut === 'occupee').length;
+    const moy     = chambres.length ? Math.round(chambres.reduce((s,c)=>s+parseFloat(c.prix),0)/chambres.length) : 0;
+    document.getElementById('statTotal').textContent   = chambres.length;
+    document.getElementById('statDispo').textContent   = dispo;
+    document.getElementById('statOccupee').textContent = occupee;
+    document.getElementById('statPrix').textContent    = moy;
+}
+
+function afficherTableau(chambres) {
+    const tbody = document.getElementById('tbodyChambres');
+    if (chambres.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4" style="color:#7a6a5f;">Aucune chambre trouvée. Ajoutez-en une !</td></tr>';
+        return;
+    }
+    tbody.innerHTML = chambres.map(c => {
+        const imgHtml = c.image
+            ? `<img src="../../uploads/${c.image}" width="60" height="40"
+                    style="object-fit:cover;border-radius:4px;"
+                    onerror="this.style.display='none'">`
+            : '<span style="color:#ccc;font-size:11px;">Aucune</span>';
+        const badge = c.statut === 'disponible'
+            ? '<span class="badge bg-success">Disponible</span>'
+            : '<span class="badge bg-danger">Occupée</span>';
+        return `
+        <tr>
+            <td><strong style="color:#5c3d2e;">${c.id}</strong></td>
+            <td>${imgHtml}</td>
+            <td><strong>${escapeHtml(c.type)}</strong></td>
+            <td style="color:#7a6a5f;font-size:13px;">${escapeHtml(c.description || '—')}</td>
+            <td><strong style="color:#5c3d2e;">${c.prix} DT</strong></td>
+            <td>${badge}</td>
+            <td>
+                <button class="btn btn-warning btn-sm me-1"
+                        onclick='ouvrirModifier(${c.id}, ${JSON.stringify(escapeHtml(c.type))}, ${JSON.stringify(escapeHtml(c.description||''))}, ${c.prix}, "${c.statut}")'>
+                    <i class="fas fa-edit me-1"></i>Modifier
+                </button>
+                <button class="btn btn-danger btn-sm"
+                        onclick="demanderSuppression(${c.id}, '${escapeHtml(c.type)}')">
+                    <i class="fas fa-trash me-1"></i>Supprimer
+                </button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ── AJOUTER ───────────────────────────────────────────────────
+async function ajouterChambre() {
+    const type        = document.getElementById('add_type').value.trim();
+    const description = document.getElementById('add_description').value.trim();
+    const prix        = document.getElementById('add_prix').value;
+    const statut      = document.getElementById('add_statut').value;
+    const imageFile   = document.getElementById('add_image').files[0];
+
+    if (!type || !prix) {
+        showAlert('danger', 'Le type et le prix sont obligatoires.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('type', type);
+    formData.append('description', description);
+    formData.append('prix', prix);
+    formData.append('statut', statut);
+    if (imageFile) formData.append('image', imageFile);
+
+    try {
+        const res  = await fetch(`${API_BASE}/chambres.php`, { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+            showAlert('success', data.message);
+            // Réinitialiser le formulaire
+            document.getElementById('add_type').value        = '';
+            document.getElementById('add_description').value = '';
+            document.getElementById('add_prix').value        = '';
+            document.getElementById('add_statut').value      = 'disponible';
+            document.getElementById('add_image').value       = '';
+            chargerChambres();
+        } else {
+            showAlert('danger', data.message);
+        }
+    } catch (e) {
+        showAlert('danger', 'Erreur serveur.');
+    }
+}
+
+// ── MODIFIER — ouvrir le modal ────────────────────────────────
+function ouvrirModifier(id, type, description, prix, statut) {
+    document.getElementById('mod_id').value          = id;
+    document.getElementById('mod_type').value        = type;
+    document.getElementById('mod_description').value = description;
+    document.getElementById('mod_prix').value        = prix;
+    document.getElementById('mod_statut').value      = statut;
+    document.getElementById('mod_image').value       = '';
+    new bootstrap.Modal(document.getElementById('modalModifier')).show();
+}
+
+async function modifierChambre() {
+    const id          = document.getElementById('mod_id').value;
+    const type        = document.getElementById('mod_type').value.trim();
+    const description = document.getElementById('mod_description').value.trim();
+    const prix        = document.getElementById('mod_prix').value;
+    const statut      = document.getElementById('mod_statut').value;
+    const imageFile   = document.getElementById('mod_image').files[0];
+
+    if (!type || !prix) {
+        showAlert('danger', 'Le type et le prix sont obligatoires.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('_method', 'PUT');
+    formData.append('id', id);
+    formData.append('type', type);
+    formData.append('description', description);
+    formData.append('prix', prix);
+    formData.append('statut', statut);
+    if (imageFile) formData.append('image', imageFile);
+
+    try {
+        const res  = await fetch(`${API_BASE}/chambres.php`, { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('modalModifier')).hide();
+            showAlert('success', data.message);
+            chargerChambres();
+        } else {
+            showAlert('danger', data.message);
+        }
+    } catch (e) {
+        showAlert('danger', 'Erreur serveur.');
+    }
+}
+
+// ── SUPPRIMER ─────────────────────────────────────────────────
+function demanderSuppression(id, type) {
+    idASupprimer = id;
+    document.getElementById('nomChambreSupprimer').textContent = type;
+    new bootstrap.Modal(document.getElementById('modalSupprimer')).show();
+}
+
+async function confirmerSuppression() {
+    if (!idASupprimer) return;
+    try {
+        const res  = await fetch(`${API_BASE}/chambres.php?id=${idASupprimer}`, { method: 'DELETE' });
+        const data = await res.json();
+        bootstrap.Modal.getInstance(document.getElementById('modalSupprimer')).hide();
+        if (data.success) {
+            showAlert('success', data.message);
+            chargerChambres();
+        } else {
+            showAlert('danger', data.message);
+        }
+    } catch (e) {
+        showAlert('danger', 'Erreur serveur.');
+    }
+    idASupprimer = null;
+}
+
+// ── DÉCONNEXION ───────────────────────────────────────────────
+async function logout() {
+    await fetch(`${API_BASE}/auth.php?action=logout`);
+    localStorage.removeItem('user');
+    window.location.href = '../pages/login.html';
+}
+
+// ── ALERTE GLOBALE ────────────────────────────────────────────
+function showAlert(type, msg) {
+    const el = document.getElementById('alertGlobal');
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+    el.classList.remove('d-none');
+    setTimeout(() => el.classList.add('d-none'), 4000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+    await verifierAdmin();
+    await chargerChambres();
+});
+</script>
+</body>
+</html>

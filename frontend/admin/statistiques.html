@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Statistiques - Hôtel Paradise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Same styles as admin.html */
+        .sidebar-nav {
+            background: #2c3e50;
+            min-height: calc(100vh - 70px);
+            padding: 20px 0;
+        }
+        .sidebar-nav .nav-link {
+            color: #fff;
+            padding: 12px 20px;
+            transition: all 0.3s;
+            border-radius: 0;
+        }
+        .sidebar-nav .nav-link:hover {
+            background: #34495e;
+            padding-left: 25px;
+        }
+        .sidebar-nav .nav-link.active {
+            background: #3498db;
+        }
+        .sidebar-nav .nav-link i {
+            width: 25px;
+            margin-right: 10px;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .stat-icon {
+            font-size: 2rem;
+            color: #3498db;
+        }
+        @media (max-width: 768px) {
+            .sidebar-nav {
+                min-height: auto;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR ADMIN -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-hotel me-2"></i>Admin Panel
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <span id="adminNom" style="color:#f5e6d3;font-size:13px;"></span>
+            <a href="../index.html" class="btn btn-outline-warning btn-sm">
+                <i class="fas fa-eye me-1"></i>Site public
+            </a>
+            <button class="btn btn-danger btn-sm" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- ALERTE GLOBAL -->
+<div id="alertGlobal" class="alert d-none mx-3 mt-3" role="alert"></div>
+
+<div class="container-fluid my-4">
+    <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2">
+            <div class="sidebar-nav">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="admin.html">
+                        <i class="fas fa-hotel"></i> Chambres
+                    </a>
+                    <a class="nav-link" href="gerer-reservations.html">
+                        <i class="fas fa-calendar-check"></i> Réservations
+                    </a>
+                    <a class="nav-link" href="gerer-messages.html">
+                        <i class="fas fa-envelope"></i> Messages
+                    </a>
+                    <a class="nav-link active" href="statistiques.html">
+                        <i class="fas fa-chart-line"></i> Statistiques
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <h2 class="mb-4"><i class="fas fa-chart-line me-2"></i>Tableau de Bord</h2>
+            
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number" id="totalReservations">-</div>
+                                <div class="stat-label">Réservations totales</div>
+                            </div>
+                            <i class="fas fa-calendar-check stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number" id="totalRevenue">-</div>
+                                <div class="stat-label">Chiffre d'affaires</div>
+                            </div>
+                            <i class="fas fa-euro-sign stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number" id="totalUsers">-</div>
+                                <div class="stat-label">Clients inscrits</div>
+                            </div>
+                            <i class="fas fa-users stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number" id="occupancyRate">-</div>
+                                <div class="stat-label">Taux d'occupation</div>
+                            </div>
+                            <i class="fas fa-bed stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header" style="background:#5c3d2e;color:#f5e6d3;">
+                            <h5 class="mb-0">Réservations par mois</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="monthlyChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header" style="background:#5c3d2e;color:#f5e6d3;">
+                            <h5 class="mb-0">Statut des réservations</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="statusChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header" style="background:#5c3d2e;color:#f5e6d3;">
+                            <h5 class="mb-0">Chambres les plus réservées</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="popularRoomsChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header" style="background:#5c3d2e;color:#f5e6d3;">
+                            <h5 class="mb-0">Réservations récentes</h5>
+                        </div>
+                        <div class="card-body" style="max-height: 350px; overflow-y: auto;">
+                            <div id="recentReservations"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_BASE = '../../backend/api';
+let monthlyChart, statusChart, popularRoomsChart;
+
+async function verifierAdmin() {
+    try {
+        const res = await fetch(`${API_BASE}/auth.php?action=status`);
+        const data = await res.json();
+        if (!data.logged_in || !data.is_admin) {
+            window.location.href = '../pages/login.html';
+            return;
+        }
+        document.getElementById('adminNom').textContent = '👤 ' + data.user.nom;
+        localStorage.setItem('user', JSON.stringify(data.user));
+    } catch (e) {
+        window.location.href = '../pages/login.html';
+    }
+}
+
+async function logout() {
+    await fetch(`${API_BASE}/auth.php?action=logout`);
+    localStorage.removeItem('user');
+    window.location.href = '../pages/login.html';
+}
+
+function showAlert(type, msg) {
+    const el = document.getElementById('alertGlobal');
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+    el.classList.remove('d-none');
+    setTimeout(() => el.classList.add('d-none'), 4000);
+}
+
+async function loadStats() {
+    try {
+        const response = await fetch(`${API_BASE}/admin-stats.php`);
+        const data = await response.json();
+        
+        document.getElementById('totalReservations').textContent = data.total_reservations || 0;
+        document.getElementById('totalRevenue').textContent = (data.total_revenue || 0) + ' €';
+        document.getElementById('totalUsers').textContent = data.total_users || 0;
+        document.getElementById('occupancyRate').textContent = (data.occupancy_rate || 0) + '%';
+        
+        updateMonthlyChart(data.monthly_reservations || []);
+        updateStatusChart(data.reservations_by_status || []);
+        updatePopularRoomsChart(data.popular_rooms || []);
+        updateRecentReservations(data.recent_reservations || []);
+        
+    } catch (error) {
+        console.error('Error loading stats:', error);
+        showAlert('danger', 'Erreur de chargement des statistiques');
+    }
+}
+
+function updateMonthlyChart(data) {
+    const ctx = document.getElementById('monthlyChart').getContext('2d');
+    const months = data.map(d => d.month);
+    const counts = data.map(d => d.count);
+    
+    if (monthlyChart) monthlyChart.destroy();
+    
+    monthlyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Nombre de réservations',
+                data: counts,
+                borderColor: '#3498db',
+                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'top' }
+            }
+        }
+    });
+}
+
+function updateStatusChart(data) {
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    const labels = data.map(d => {
+        const map = { 'en attente': 'En attente', 'confirmee': 'Confirmée', 'annulee': 'Annulée' };
+        return map[d.statut] || d.statut;
+    });
+    const counts = data.map(d => d.count);
+    const colors = ['#ffc107', '#28a745', '#dc3545'];
+    
+    if (statusChart) statusChart.destroy();
+    
+    statusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: counts,
+                backgroundColor: colors,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+function updatePopularRoomsChart(data) {
+    const ctx = document.getElementById('popularRoomsChart').getContext('2d');
+    const labels = data.map(d => d.type);
+    const counts = data.map(d => parseInt(d.reservations_count) || 0);
+    
+    if (popularRoomsChart) popularRoomsChart.destroy();
+    
+    popularRoomsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Nombre de réservations',
+                data: counts,
+                backgroundColor: '#3498db',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+}
+
+function updateRecentReservations(reservations) {
+    const container = document.getElementById('recentReservations');
+    if (!reservations || reservations.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center">Aucune réservation récente</p>';
+        return;
+    }
+    
+    container.innerHTML = reservations.map(res => {
+        const statusClass = {
+            'en attente': 'warning',
+            'confirmee': 'success',
+            'annulee': 'danger'
+        }[res.statut] || 'secondary';
+        
+        return `
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                    <strong>${escapeHtml(res.nom)}</strong><br>
+                    <small class="text-muted">${escapeHtml(res.room_type)}</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-${statusClass}">${getStatusText(res.statut)}</span><br>
+                    <small>${formatDate(res.created_at)}</small>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function getStatusText(status) {
+    const map = { 'en attente': 'En attente', 'confirmee': 'Confirmée', 'annulee': 'Annulée' };
+    return map[status] || status;
+}
+
+function formatDate(date) {
+    return new Date(date).toLocaleDateString('fr-FR');
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await verifierAdmin();
+    await loadStats();
+});
+</script>
+</body>
+</html>

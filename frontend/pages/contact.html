@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact - Hôtel Paradise</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="../index.html">
+            <i class="fas fa-hotel me-2"></i>Hôtel Paradise
+        </a>
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item"><a class="nav-link" href="../index.html">Accueil</a></li>
+                <li class="nav-item"><a class="nav-link" href="chambres.html">Chambres</a></li>
+                <li class="nav-item"><a class="nav-link" href="reservation.html">Réservation</a></li>
+                <li class="nav-item"><a class="nav-link active" href="#">Contact</a></li>
+                <li class="nav-item ms-2" id="nav-auth"></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div style="background:linear-gradient(rgba(92,61,46,0.7),rgba(92,61,46,0.7)),
+            url('../images/hotel.jpg') center/cover no-repeat;
+            padding:60px 0;text-align:center;color:#fff;">
+    <h1 style="font-size:32px;font-weight:600;margin:0;">Contactez-nous</h1>
+    <p style="opacity:.85;margin:8px 0 0;font-size:14px;">Nous sommes à votre écoute</p>
+</div>
+
+<div class="container my-5">
+    <div class="row g-5">
+
+        <!-- Coordonnées -->
+        <div class="col-md-4">
+            <h5 style="color:#5c3d2e;font-weight:600;margin-bottom:20px;">Nos coordonnées</h5>
+            <div class="d-flex align-items-start mb-4">
+                <i class="fas fa-map-marker-alt mt-1 me-3" style="color:#c9a84c;font-size:18px;"></i>
+                <div>
+                    <p style="font-weight:500;color:#5c3d2e;margin:0;">Adresse</p>
+                    <p style="color:#7a6a5f;font-size:13px;margin:0;">Tunis, Tunisie</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start mb-4">
+                <i class="fas fa-phone mt-1 me-3" style="color:#c9a84c;font-size:18px;"></i>
+                <div>
+                    <p style="font-weight:500;color:#5c3d2e;margin:0;">Téléphone</p>
+                    <p style="color:#7a6a5f;font-size:13px;margin:0;">+216 71 000 000</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start mb-4">
+                <i class="fas fa-envelope mt-1 me-3" style="color:#c9a84c;font-size:18px;"></i>
+                <div>
+                    <p style="font-weight:500;color:#5c3d2e;margin:0;">Email</p>
+                    <p style="color:#7a6a5f;font-size:13px;margin:0;">contact@hotelparadise.tn</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start">
+                <i class="fas fa-clock mt-1 me-3" style="color:#c9a84c;font-size:18px;"></i>
+                <div>
+                    <p style="font-weight:500;color:#5c3d2e;margin:0;">Horaires</p>
+                    <p style="color:#7a6a5f;font-size:13px;margin:0;">24h/24 – 7j/7</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="col-md-8">
+            <div class="card p-4 shadow-sm">
+                <h5 style="color:#5c3d2e;font-weight:600;margin-bottom:20px;">
+                    <i class="fas fa-paper-plane me-2" style="color:#c9a84c;"></i>
+                    Envoyez-nous un message
+                </h5>
+
+                <div id="alertMsg" class="alert d-none" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nom complet *</label>
+                        <input type="text" id="nom" class="form-control" placeholder="Votre nom">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email *</label>
+                        <input type="email" id="email" class="form-control" placeholder="votre@email.com">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Sujet</label>
+                        <input type="text" id="sujet" class="form-control" placeholder="Sujet de votre message">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Message *</label>
+                        <textarea id="message" class="form-control" rows="5"
+                                  placeholder="Votre message..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary px-4" id="btnEnvoyer">
+                            <i class="fas fa-paper-plane me-2"></i>Envoyer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p style="margin:0;font-size:13px;">© 2025 Hôtel Paradise. Tous droits réservés.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+// NE PAS redéclarer API_BASE - il est déjà dans auth.js
+// Utiliser directement API_BASE qui existe déjà
+
+// Attendre que le DOM soit chargé
+document.addEventListener('DOMContentLoaded', function() {
+    const btn = document.getElementById('btnEnvoyer');
+    if (btn) {
+        btn.removeAttribute('onclick'); // Supprimer l'attribut onclick si présent
+        btn.addEventListener('click', envoyerMessage);
+    }
+});
+
+async function envoyerMessage() {
+    const nom = document.getElementById('nom').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const sujet = document.getElementById('sujet').value.trim();
+    const message = document.getElementById('message').value.trim();
+    const btn = document.getElementById('btnEnvoyer');
+
+    // Validation
+    if (!nom || !email || !message) {
+        showAlert('danger', 'Veuillez remplir tous les champs obligatoires (*).');
+        return;
+    }
+
+    // Validation email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        showAlert('danger', 'Veuillez entrer une adresse email valide.');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Envoi en cours...';
+
+    try {
+        // Utiliser API_BASE défini dans auth.js
+        const res = await fetch(`${API_BASE}/contact.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ nom, email, sujet, message })
+        });
+
+        const data = await res.json();
+        console.log('Réponse:', data);
+
+        if (data.success) {
+            showAlert('success', data.message);
+            // Réinitialiser le formulaire
+            document.getElementById('nom').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('sujet').value = '';
+            document.getElementById('message').value = '';
+            btn.innerHTML = '<i class="fas fa-check me-2"></i>Message envoyé !';
+            
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Envoyer';
+            }, 3000);
+        } else {
+            showAlert('danger', data.message);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Envoyer';
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        showAlert('danger', 'Erreur de connexion au serveur.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Envoyer';
+    }
+}
+
+function showAlert(type, message) {
+    const alertDiv = document.getElementById('alertMsg');
+    alertDiv.className = `alert alert-${type}`;
+    alertDiv.textContent = message;
+    alertDiv.classList.remove('d-none');
+    
+    setTimeout(() => {
+        alertDiv.classList.add('d-none');
+    }, 5000);
+}
+</script>
+</body>
+</html>
